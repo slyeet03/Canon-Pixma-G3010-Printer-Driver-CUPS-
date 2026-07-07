@@ -1,5 +1,7 @@
-// #include "pdf.h"
+#include "pdf.h"
+#include "util.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 /*
@@ -19,30 +21,15 @@ time-at-processing=1783360478 document-name-supplied=sample.pdf [manualduplex]
 argv[6] = /private/var/spool/cups/d00015-001
 */
 int main(int argc, char *argv[]) {
+  logging_args(argc, argv);
 
-  fprintf(stderr, "[manualduplex] argc=%d\n", argc);
-  for (int i = 0; i < argc; i++) {
-    fprintf(stderr, "[manualduplex] argv[%d] = %s\n", i, argv[i]);
+  int pages = count_pages(argv[6]);
+  if (pages < 0) {
+    fprintf(stderr, "[manualduplex] Failed to get page count\n");
+    return 1;
   }
 
-  FILE *in = stdin;
-  if (argc == 7) {
-    in = fopen(argv[6], "rb");
-    if (!in) {
-      fprintf(stderr, "[manualduplex] ERROR: could not open input file %s\n",
-              argv[6]);
-      return 1;
-    }
-  }
+  fprintf(stderr, "[manualduplex] PDF contains %d pages\n", pages);
 
-  char buf[65536];
-  size_t n;
-  while ((n = fread(buf, 1, sizeof(buf), in)) > 0) {
-    fwrite(buf, 1, n, stdout);
-  }
-  fflush(stdout);
-
-  if (in != stdin)
-    fclose(in);
   return 0;
 }
