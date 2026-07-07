@@ -1,22 +1,32 @@
 CC = gcc
+CXX = clang++
 
 CFLAGS = -Wall -Wextra -std=c17 \
           -Iinclude \
           -I/opt/homebrew/opt/qpdf/include
 
-LDFLAGS = -L/opt/homebrew/opt/qpdf/lib
+# Homebrew prefixes for qpdf's own dependencies
+OPENSSL_PREFIX = $(shell brew --prefix openssl)
+JPEG_PREFIX = $(shell brew --prefix jpeg-turbo)
 
-LDLIBS = -lqpdf
+LDFLAGS = -L/opt/homebrew/opt/qpdf/lib \
+          -L$(OPENSSL_PREFIX)/lib \
+          -L$(JPEG_PREFIX)/lib
+
+# Order matters: qpdf first, then the things IT depends on
+LDLIBS = /opt/homebrew/opt/qpdf/lib/libqpdf.a \
+         /opt/homebrew/opt/openssl@3/lib/libcrypto.a \
+         /opt/homebrew/opt/jpeg-turbo/lib/libjpeg.a \
+         -lz
 
 SRC = $(wildcard src/*.c)
 OBJ = $(patsubst src/%.c,obj/%.o,$(SRC))
-
 TARGET = obj/manualduplex
 
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	$(CC) $(OBJ) $(LDFLAGS) $(LDLIBS) -o $(TARGET)
+	$(CXX) $(OBJ) $(LDFLAGS) $(LDLIBS) -o $(TARGET)
 
 obj/%.o: src/%.c | obj
 	$(CC) $(CFLAGS) -c $< -o $@

@@ -1,65 +1,33 @@
 #include "pdf.h"
+#include <qpdf/qpdf-c.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 int count_pages(char *fileName) {
-  int pages = 0;
-  int fd[2];
+  // initializing the qpdf
+  qpdf_data qpdf = qpdf_init();
+  // reading the pdf
+  QPDF_ERROR_CODE err = qpdf_read(qpdf, fileName, NULL);
 
-  if (pipe(fd) == -1) {
-    perror("pipe failed");
+  // if readingf failed
+  if (qpdf_has_error(qpdf)) {
+    qpdf_error e = qpdf_get_error(qpdf);
+    fprintf(stderr, "[manualduplex] qpdf error: %s\n",
+            qpdf_get_error_full_text(qpdf, e));
+    qpdf_cleanup(&qpdf);
     return -1;
   }
 
-  pid_t id = fork();
+  int pages = qpdf_get_num_pages(qpdf);
 
-  if (id < 0) {
-    perror("fork failed");
-    close(fd[0]);
-    close(fd[1]);
-    return -1;
-  } else if (id == 0) { // child
-    close(fd[0]);       // read end
-
-    if (dup2(fd[1], STDOUT_FILENO) == -1) {
-      perror("dup2 failed");
-      exit(EXIT_FAILURE);
-    }
-    close(fd[1]);
-
-    char *args[] = {"qpdf", "--show-npages", fileName, NULL};
-
-    execvp("/usr/libexec/cups/filter/qpdf", args);
-
-    perror("execvp failed"); // if execvp returns means an error occured
-    exit(EXIT_FAILURE);
-  } else {        // parent
-    close(fd[1]); // write
-
-    char buff[64];
-    int bytes = read(fd[0], buff, sizeof(buff) - 1);
-    if (bytes < 0) {
-      perror("read failed");
-      close(fd[0]);
-      return -1;
-    }
-
-    buff[bytes] = '\0';
-    close(fd[0]);
-
-    int status;
-    waitpid(id, &status, 0);
-
-    if (WIFEXITED(status)) {
-      fprintf(stderr, "qpdf finished with exit code: %d\n",
-              WEXITSTATUS(status));
-    }
-
-    pages = atoi(buff);
+  if (pages < 0 && qpdf_has_error(qpdf)) {
+    qpdf_error e = qpdf_get_error(qpdf);
+    fprintf(stderr, "[manualduplex] qpdf error getting page count: %s\n",
+            qpdf_get_error_full_text(qpdf, e));
   }
+
+  qpdf_cleanup(&qpdf);
 
   return pages;
 }
