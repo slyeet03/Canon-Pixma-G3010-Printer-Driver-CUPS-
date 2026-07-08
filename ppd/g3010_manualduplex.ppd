@@ -49,6 +49,13 @@
 *StpLocale:	"C"
 *VariablePaperSize: true
 
+*OpenUI *Duplex/Two-Sided Printing: PickOne
+*DefaultDuplex: None
+*Duplex None/Off: "<</Duplex false>>setpagedevice"
+*Duplex DuplexNoTumble/Long-Edge Binding: "<</Duplex true /Tumble false>>setpagedevice"
+*Duplex DuplexTumble/Short-Edge Binding: "<</Duplex true /Tumble true>>setpagedevice"
+*CloseUI: *Duplex
+
 *OpenUI *PageSize/Media Size: PickOne
 *OPOptionHints PageSize: "dropdown"
 *OrderDependency: 10 AnySetup *PageSize
