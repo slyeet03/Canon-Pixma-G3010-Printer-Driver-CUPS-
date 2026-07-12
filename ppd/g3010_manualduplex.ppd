@@ -27,7 +27,7 @@
 *PSVersion:	"(3010.000) 0"
 *LanguageLevel:	"3"
 *ColorDevice:	True
-*DefaultColorSpace:	Grayscale
+*DefaultColorSpace:	Gray
 *cupsManualCopies: True
 *FileSystem:	False
 *LandscapeOrientation: Plus90
@@ -35,7 +35,7 @@
 *cupsVersion:	1.2
 *cupsPreFilter: "application/pdf 0 /usr/libexec/cups/filter/manualduplex"
 *cupsFilter:	"application/vnd.cups-raster 100 rastertogutenprint.5.3"
-*cupsLanguages: "ca cs da de el en_GB es fi fr gl hr hu it ja nb nl pl pt ru sk sl sv tr uk vi zh_CN zh_TW"
+*cupsLanguages: "en"
 *cupsICCProfile Gray../Grayscale:	"/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 *cupsICCProfile RGB../Color:	"/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 *cupsICCProfile CMYK../Color:	"/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc"
